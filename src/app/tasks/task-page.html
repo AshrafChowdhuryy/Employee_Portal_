@@ -1,0 +1,392 @@
+<div class="task-page">
+  <header class="task-page-heading">
+    <div>
+      <p class="task-eyebrow">TEAM WORKSPACE</p>
+      <h1>{{ assignmentOnly ? 'Assign Task' : taskToEdit ? 'Edit Task' : 'Tasks' }}</h1>
+      <p>
+        {{
+          assignmentOnly
+            ? 'Assign work to an employee and set a due date.'
+            : taskToEdit
+              ? 'Update the task details.'
+              : 'Plan work, assign owners, and keep every task moving.'
+        }}
+      </p>
+    </div>
+  </header>
+
+  @if (!assignmentOnly && taskToEdit === null) {
+    <section class="task-stats" aria-label="Task summary">
+    <article class="task-stat-card">
+      <span class="task-stat-icon total" aria-hidden="true">▤</span>
+      <div><span>Total tasks</span><strong>{{ tasks.length }}</strong></div>
+    </article>
+    <article class="task-stat-card">
+      <span class="task-stat-icon pending" aria-hidden="true">◷</span>
+      <div><span>To do</span><strong>{{ pendingCount }}</strong></div>
+    </article>
+    <article class="task-stat-card">
+      <span class="task-stat-icon progress" aria-hidden="true">↗</span>
+      <div><span>In progress</span><strong>{{ inProgressCount }}</strong></div>
+    </article>
+    <article class="task-stat-card">
+      <span class="task-stat-icon completed" aria-hidden="true">✓</span>
+      <div><span>Completed</span><strong>{{ completedCount }}</strong></div>
+    </article>
+    </section>
+
+    <section class="task-completion-panel" aria-labelledby="task-completion-title">
+      <div class="task-completion-heading">
+        <div>
+          <h2 id="task-completion-title">Completed tasks by employee</h2>
+          <p>Select a completed count to view that employee's tasks.</p>
+        </div>
+      </div>
+      @if (employeeCompletionSummaries.length) {
+        <div class="task-completion-list">
+          @for (summary of paginatedEmployeeCompletionSummaries; track summary.employee.id) {
+            <article class="task-completion-row">
+              <div class="task-completion-employee">
+                <strong>{{ summary.employee.name }}</strong>
+                <span>{{ summary.employee.department }}</span>
+              </div>
+              <button
+                type="button"
+                class="task-completion-count"
+                [class.selected]="isSelectedCompletedEmployee(summary.employee)"
+                [attr.aria-label]="'View ' + summary.completedCount + ' completed tasks for ' + summary.employee.name"
+                [attr.aria-pressed]="isSelectedCompletedEmployee(summary.employee)"
+                (click)="showCompletedTasks(summary.employee)"
+              >
+                <strong>{{ summary.completedCount }}</strong>
+                <span>completed</span>
+              </button>
+            </article>
+          }
+        </div>
+        @if (employeeCompletionPageCount > 1) {
+          <nav class="task-completion-pagination" aria-label="Completed task employee pages">
+            <button
+              type="button"
+              [disabled]="employeeCompletionPage === 1"
+              (click)="changeEmployeeCompletionPage(employeeCompletionPage - 1)"
+            >
+              Previous
+            </button>
+            <span>Page {{ employeeCompletionPage }} of {{ employeeCompletionPageCount }}</span>
+            <button
+              type="button"
+              [disabled]="employeeCompletionPage === employeeCompletionPageCount"
+              (click)="changeEmployeeCompletionPage(employeeCompletionPage + 1)"
+            >
+              Next
+            </button>
+          </nav>
+        }
+      } @else {
+        <p class="task-completion-empty">Add employees to see task completion totals.</p>
+      }
+    </section>
+  }
+
+  @if (isFormOpen || assignmentOnly || taskToEdit !== null) {
+    <section class="task-form-card" aria-labelledby="task-form-title">
+      <div class="task-form-heading">
+        <div>
+          <h2 id="task-form-title">
+            {{ assignmentOnly ? 'Assign a task' : taskToEdit ? 'Edit task' : 'Create a task' }}
+          </h2>
+          <p>
+            {{ taskToEdit ? 'Update the task details.' : 'Give the task a clear owner and due date.' }}
+          </p>
+        </div>
+        @if (!assignmentOnly) {
+          <button
+            class="task-close-button"
+            type="button"
+            [attr.aria-label]="taskToEdit ? 'Return to tasks' : 'Close form'"
+            (click)="closeTaskForm()"
+          >
+            ×
+          </button>
+        }
+      </div>
+
+      <form (ngSubmit)="saveTask()">
+        <div class="task-form-grid">
+          <label class="task-field task-field-wide">
+            <span>Task title <b aria-hidden="true">*</b></span>
+            <input
+              name="title"
+              type="text"
+              [(ngModel)]="draft.title"
+              placeholder="e.g. Prepare monthly report"
+              maxlength="100"
+              required
+            />
+          </label>
+          <label class="task-field">
+            <span>Assignee</span>
+            <select name="assigneeId" [(ngModel)]="draft.assigneeId">
+              <option value="">Unassigned</option>
+              @for (employee of employees; track employee.id) {
+                <option [value]="employee.id">{{ employee.name }} ({{ employee.department }})</option>
+              }
+            </select>
+          </label>
+          <label class="task-field">
+            <span>Due date</span>
+            <input name="dueDate" type="date" [min]="minDueDate" [(ngModel)]="draft.dueDate" />
+          </label>
+          <label class="task-field">
+            <span>Priority</span>
+            <select name="priority" [(ngModel)]="draft.priority">
+              @for (priority of priorities; track priority) {
+                <option [value]="priority">{{ priority }}</option>
+              }
+            </select>
+          </label>
+          <label class="task-field task-field-wide">
+            <span>Description</span>
+            <textarea
+              name="description"
+              rows="3"
+              [(ngModel)]="draft.description"
+              placeholder="Add a few details to help the assignee get started"
+              maxlength="500"
+            ></textarea>
+          </label>
+        </div>
+        <div class="task-form-actions">
+          <button
+            type="submit"
+            class="submit-button"
+            [class.update-button]="editingTaskId"
+          >
+            @if (editingTaskId) {
+              <svg class="save-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 4h12l3 3v13H4V4h1Z" />
+                <path d="M8 4v6h8V4M8 20v-6h8v6" />
+              </svg>
+              <span>Update task</span>
+            } @else {
+              + Create task
+            }
+          </button>
+        </div>
+        @if (editError) {
+          <p class="task-form-error" role="alert">{{ editError }}</p>
+        }
+      </form>
+    </section>
+  }
+
+  @if (!assignmentOnly && taskToEdit === null) {
+    <section class="task-list-panel" aria-labelledby="task-list-title">
+    <div class="task-list-heading">
+      <div>
+        <h2 id="task-list-title">
+          {{ selectedCompletedEmployee ? 'Completed tasks for ' + selectedCompletedEmployee.name : 'All tasks' }}
+        </h2>
+        <p>
+          {{ selectedCompletedEmployee ? 'Review this employee’s completed assignments.' : 'Track assignments and update progress.' }}
+        </p>
+      </div>
+      <div class="task-list-heading-actions">
+        @if (selectedCompletedEmployee) {
+          <button type="button" class="task-secondary-button" (click)="clearCompletedEmployeeFilter()">
+            Show all tasks
+          </button>
+        }
+        <label class="task-search">
+          <span class="visually-hidden">Search tasks</span>
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            name="taskSearch"
+            [(ngModel)]="searchText"
+            placeholder="Search tasks"
+          />
+        </label>
+      </div>
+    </div>
+
+    <div class="task-filter-tabs" role="group" aria-label="Filter tasks by status">
+      <button type="button" [class.active]="statusFilter === 'All'" (click)="filterTasksByStatus('All')">
+        All <span>{{ tasks.length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.active]="statusFilter === 'Pending'"
+        (click)="filterTasksByStatus('Pending')"
+      >
+        To do <span>{{ pendingCount }}</span>
+      </button>
+      <button
+        type="button"
+        [class.active]="statusFilter === 'In Progress'"
+        (click)="filterTasksByStatus('In Progress')"
+      >
+        In progress <span>{{ inProgressCount }}</span>
+      </button>
+      <button
+        type="button"
+        [class.active]="statusFilter === 'Completed'"
+        (click)="filterTasksByStatus('Completed')"
+      >
+        Completed <span>{{ completedCount }}</span>
+      </button>
+    </div>
+
+    @if (filteredTasks.length) {
+      <div class="task-list">
+        @for (task of filteredTasks; track task.id) {
+          <article class="task-item">
+            <div class="task-item-main">
+              <span class="task-priority-dot" [class]="task.priority.toLowerCase()" aria-hidden="true"></span>
+              <div class="task-item-copy">
+                <h3>
+                  <button
+                    type="button"
+                    class="task-title-button"
+                    [attr.aria-label]="'View details for ' + task.title"
+                    (click)="viewTask(task)"
+                  >
+                    {{ task.title }}
+                  </button>
+                </h3>
+                @if (task.description) {
+                  <p>{{ task.description }}</p>
+                }
+                <div class="task-item-meta">
+                  <span class="task-assignee">
+                    <span class="task-avatar" aria-hidden="true">{{ getAssigneeName(task.assigneeId).slice(0, 1) }}</span>
+                    {{ getAssigneeName(task.assigneeId) }}
+                  </span>
+                  @if (task.dueDate) {
+                    <span class="task-due-date">Due {{ task.dueDate }}</span>
+                  }
+                  <span class="task-priority-label" [class]="task.priority.toLowerCase()">
+                    {{ task.priority }} priority
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="task-item-actions">
+              <label>
+                <span class="visually-hidden">Status for {{ task.title }}</span>
+                <select [value]="task.status" (change)="updateStatus(task, $event)">
+                  @for (status of statuses; track status) {
+                    <option [value]="status">{{ status }}</option>
+                  }
+                </select>
+              </label>
+              <button
+                type="button"
+                class="task-edit-button"
+                [attr.aria-label]="'Edit ' + task.title"
+                [attr.title]="task.status === 'Completed' ? 'Completed tasks cannot be edited' : null"
+                [disabled]="task.status === 'Completed'"
+                (click)="requestTaskEdit(task)"
+              >
+                <svg class="task-action-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z" />
+                </svg>
+                <span>Edit</span>
+              </button>
+              <button
+                type="button"
+                class="task-view-button"
+                [attr.aria-label]="'View ' + task.title"
+                (click)="viewTask(task)"
+              >
+                <svg class="task-action-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                  <circle cx="12" cy="12" r="2.5" />
+                </svg>
+                <span>View</span>
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="task-empty-state">
+        <span class="task-empty-icon" aria-hidden="true">✓</span>
+        <h3>
+          {{
+            selectedCompletedEmployee
+              ? 'No completed tasks for ' + selectedCompletedEmployee.name
+              : tasks.length
+                ? 'No matching tasks'
+                : 'Nothing on your task list yet'
+          }}
+        </h3>
+        <p>
+          {{
+            selectedCompletedEmployee
+              ? 'Completed tasks assigned to this employee will appear here.'
+              : tasks.length
+                ? 'Try another search or status filter.'
+                : 'Create a task to give your team a clear next step.'
+          }}
+        </p>
+        @if (!tasks.length) {
+          <button class="task-secondary-button" type="button" (click)="openCreateForm()">
+            Create your first task
+          </button>
+        }
+      </div>
+    }
+    </section>
+
+    @if (selectedTask !== null) {
+      <div class="task-details-backdrop" (click)="closeTaskDetails()">
+      <section
+        class="task-details-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="task-details-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="task-details-header">
+          <div>
+            <p>TASK DETAILS</p>
+            <h2 id="task-details-title">{{ selectedTask.title }}</h2>
+          </div>
+          <button
+            type="button"
+            class="task-details-close"
+            aria-label="Close task details"
+            (click)="closeTaskDetails()"
+          >
+            ×
+          </button>
+        </div>
+        <div class="task-details-grid">
+          <div class="task-detail">
+            <span>Status</span>
+            <strong>{{ selectedTask.status }}</strong>
+          </div>
+          <div class="task-detail">
+            <span>Priority</span>
+            <strong>{{ selectedTask.priority }}</strong>
+          </div>
+          <div class="task-detail">
+            <span>Assignee</span>
+            <strong>{{ getAssigneeName(selectedTask.assigneeId) }}</strong>
+          </div>
+          <div class="task-detail">
+            <span>Due date</span>
+            <strong>{{ selectedTask.dueDate || '-' }}</strong>
+          </div>
+          <div class="task-detail task-detail-full">
+            <span>Description</span>
+            <strong>{{ selectedTask.description || '-' }}</strong>
+          </div>
+        </div>
+      </section>
+      </div>
+    }
+  }
+</div>

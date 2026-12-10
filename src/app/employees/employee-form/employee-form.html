@@ -1,0 +1,279 @@
+<div class="form-page">
+  <div class="form-header">
+    <div>
+      <h2>{{ employeeToEdit ? 'Edit Employee' : 'Add New Employee' }}</h2>
+      <p>
+        {{
+          employeeToEdit
+            ? 'Update this employee’s information.'
+            : 'Enter employee information to register a new team member.'
+        }}
+      </p>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="card-heading">
+      <h3>{{ employeeToEdit ? 'Edit Employee Information' : 'Employee Information' }}</h3>
+      <p>All fields are required.</p>
+    </div>
+
+    <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+
+        <!-- Employee Name -->
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input id="name" type="text" formControlName="name" placeholder="Enter employee name" />
+
+          <small
+            class="error"
+            *ngIf="
+              employeeForm.get('name')?.touched && employeeForm.get('name')?.hasError('required')
+            "
+          >
+            Employee name is required.
+          </small>
+        </div>
+
+         <!-- Employee Number -->
+        <div class="form-group">
+          <label for="employeeNumber">Phone Number</label>
+          <div class="phone-input">
+            <span class="phone-prefix" aria-hidden="true">+880</span>
+            <input
+              id="employeeNumber"
+              type="tel"
+              inputmode="numeric"
+              autocomplete="tel-national"
+              maxlength="11"
+              formControlName="employeeNumber"
+              placeholder="01XXXXXXXXX"
+            />
+          </div>
+
+          <small
+            class="error"
+            *ngIf="
+              employeeForm.get('employeeNumber')?.touched &&
+              employeeForm.get('employeeNumber')?.hasError('required')
+            "
+          >
+            Phone number is required.
+          </small>
+          <small
+            class="error"
+            *ngIf="
+              employeeForm.get('employeeNumber')?.touched &&
+              employeeForm.get('employeeNumber')?.hasError('pattern')
+            "
+          >
+            Enter a valid 10 or 11 digit phone number.
+          </small>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="example@company.com"
+          />
+
+          <small
+            class="error"
+            *ngIf="
+              employeeForm.get('email')?.touched && employeeForm.get('email')?.hasError('required')
+            "
+          >
+            Email is required.
+          </small>
+
+          <small
+            class="error"
+            *ngIf="
+              employeeForm.get('email')?.touched && employeeForm.get('email')?.hasError('email')
+            "
+          >
+            Please enter a valid email address.
+          </small>
+        </div>
+
+        <!-- Designation -->
+        <div class="form-group">
+          <label for="designation">Designation</label>
+          <input
+            id="designation"
+            type="text"
+            formControlName="designation"
+            placeholder="e.g. Software Engineer"
+          />
+
+          <small
+            class="error"
+            *ngIf="
+              employeeForm.get('designation')?.touched &&
+              employeeForm.get('designation')?.hasError('required')
+            "
+          >
+            Designation is required.
+          </small>
+        </div>
+
+        <!-- Department -->
+        <div class="form-group">
+          <label for="department">Department</label>
+          <select id="department" formControlName="department">
+            <option value="">Select department</option>
+            <option value="IT">IT</option>
+            <option value="HR">Human Resources</option>
+            <option value="Finance">Finance</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Operations">Operations</option>
+            <option value="Farmecy">Farmecy</option>
+            <option value="Architect">Architect</option>
+          </select>
+
+          <small
+            class="error"
+            *ngIf="
+              employeeForm.get('department')?.touched &&
+              employeeForm.get('department')?.hasError('required')
+            "
+          >
+            Please select a department.
+          </small>
+        </div>
+
+        <!-- Present Address -->
+        <div class="form-group">
+          <label for="presentAddress">Present Address</label>
+          <textarea
+            id="presentAddress"
+            formControlName="presentAddress"
+            placeholder="Enter present address"
+            rows="3"
+          ></textarea>
+          <small
+            class="error"
+            *ngIf="
+              employeeForm.get('presentAddress')?.touched &&
+              employeeForm.get('presentAddress')?.hasError('required')
+            "
+          >
+            Present address is required.
+          </small>
+        </div>
+
+        <!-- Permanent Address -->
+        <div class="form-group">
+          <label for="permanentAddress">Permanent Address</label>
+          <textarea
+            id="permanentAddress"
+            formControlName="permanentAddress"
+            placeholder="Enter permanent address"
+            rows="3"
+          ></textarea>
+          <small
+            class="error"
+            *ngIf="
+              employeeForm.get('permanentAddress')?.touched &&
+              employeeForm.get('permanentAddress')?.hasError('required')
+            "
+          >
+            Permanent address is required.
+          </small>
+        </div>
+
+        <!-- Joining Date -->
+        <div class="form-group">
+          <label for="joiningDate">Joining Date</label>
+          <input id="joiningDate" type="text" readonly formControlName="joiningDate" />
+
+          <small
+            class="error"
+            *ngIf="
+              employeeForm.get('joiningDate')?.touched &&
+              employeeForm.get('joiningDate')?.hasError('required')
+            "
+          >
+            Joining date is required.
+          </small>
+          <small
+            class="error"
+            *ngIf="
+              employeeForm.get('joiningDate')?.touched &&
+              employeeForm.get('joiningDate')?.hasError('invalidDate')
+            "
+          >
+            Enter a valid date in DD-MM-YYYY format.
+          </small>
+          <small
+            class="error"
+            *ngIf="
+              employeeForm.get('joiningDate')?.touched &&
+              employeeForm.get('joiningDate')?.hasError('currentDate')
+            "
+          >
+            Joining date must be today's date.
+          </small>
+        </div>
+      </div>
+
+      <!-- Employee Picture -->
+        <div class="form-group optional picture-group">
+          <label for="picture">Employee Picture <span class="optional-text">(Optional)</span></label>
+          <div class="picture-upload">
+            @if (picturePreview) {
+              <img class="picture-preview" [src]="picturePreview" alt="Employee preview" />
+              <button type="button" class="remove-picture-button" (click)="removePicture()">
+                Remove picture
+              </button>
+            } @else {
+              <label class="picture-upload-label" for="picture">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 13v6h14v-6" />
+                </svg>
+                <span>Choose employee picture</span>
+              </label>
+            }
+            <input
+              id="picture"
+              class="picture-input"
+              type="file"
+              accept="image/*"
+              (change)="onPictureSelected($event)"
+            />
+          </div>
+        </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button type="button" class="reset-button" (click)="clearForm()">
+          <svg class="reset-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+          <span>{{ employeeToEdit ? 'Reset' : 'Clear Form' }}</span>
+        </button>
+
+        <button
+          type="submit"
+          class="submit-button"
+          [class.update-button]="employeeToEdit"
+        >
+          @if (employeeToEdit) {
+            <svg class="save-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 4h12l3 3v13H4V4h1Z" />
+              <path d="M8 4v6h8V4M8 20v-6h8v6" />
+            </svg>
+            <span>Update</span>
+          } @else {
+            + Add Employee
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

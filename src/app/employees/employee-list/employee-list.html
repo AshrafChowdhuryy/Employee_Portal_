@@ -1,0 +1,322 @@
+<div class="employee-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2>Employee Management</h2>
+      <p>Manage and monitor all your employees.</p>
+    </div>
+
+    <div class="employee-header-actions">
+      <div class="employee-count">
+        <div class="employee-count-label">
+          <svg class="employee-count-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21a8 8 0 0 1 16 0" />
+          </svg>
+          <span
+            >Total Employees: <strong>{{ employees.length }}</strong></span
+          >
+        </div>
+        @if (searchedDepartment; as department) {
+          <div class="department-count">
+            {{ department }} Employees: <strong>{{ searchedDepartmentEmployeeCount }}</strong>
+          </div>
+        }
+      </div>
+      <button type="button" class="add-employee-button" (click)="addEmployee.emit()">
+        + Add Employee
+      </button>
+    </div>
+  </div>
+
+  <!-- Employee Table Card -->
+  <div class="employee-card">
+    <div class="table-heading">
+      <div>
+        <h3>All Employees</h3>
+        <p>Complete list of registered employees.</p>
+      </div>
+      <select
+        class="department-filter"
+        aria-label="Filter employees by department"
+        [value]="selectedDepartment"
+        (change)="onDepartmentChange($event)"
+      >
+        <option value="">All Departments</option>
+        @for (department of departments; track department) {
+          <option [value]="department">{{ department }}</option>
+        }
+      </select>
+      <div class="search-box">
+        <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+          <circle cx="10.8" cy="10.8" r="6.8" />
+          <path d="m16 16 4.2 4.2" />
+        </svg>
+        <input
+          #employeeSearch
+          type="search"
+          aria-label="Search employees by name, ID, or employee number"
+          aria-keyshortcuts="Control+K Meta+K"
+          placeholder="Search employees..."
+          [value]="searchText"
+          (input)="onSearch($event)"
+        />
+      </div>
+    </div>
+
+    <!-- Employee Table -->
+    <div class="table-wrapper">
+      <table>
+        <colgroup>
+          <col />
+          <col />
+          <col />
+          <col />
+          <col class="designation-column" />
+          <col />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Employee Name</th>
+            <th>Email Address</th>
+            <th>Designation</th>
+            <th>Department</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (employee of paginatedEmployees; track employee.id) {
+            <tr>
+              <td>
+                <span class="employee-id">{{ employee.id }}</span>
+              </td>
+
+              <td>
+                <strong class="employee-name">
+                  {{ employee.name }}
+                </strong>
+              </td>
+
+              <td>{{ employee.email }}</td>
+
+              <td>
+                <button
+                  type="button"
+                  class="designation-value"
+                  [attr.aria-label]="'Read full designation: ' + employee.designation"
+                  (click)="showDesignation(employee.designation)"
+                >
+                  {{ employee.designation }}
+                </button>
+              </td>
+
+              <td>
+                <span class="department-badge">
+                  {{ employee.department }}
+                </span>
+              </td>
+              <td class="action-buttons">
+                <button type="button" class="edit-button" (click)="onEdit(employee)">
+                  <svg class="edit-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z" />
+                  </svg>
+                  <span>Edit</span>
+                </button>
+                <button type="button" class="view-button" (click)="viewEmployee(employee)">
+                  <svg class="view-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                    <circle cx="12" cy="12" r="2.5" />
+                  </svg>
+                  <span>View</span>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-message">
+                <div class="empty-state">
+                  <div class="empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="12" cy="7" r="4" />
+                      <path d="M4 20a8 7 0 0 1 16 0z" />
+                    </svg>
+                  </div>
+                  <strong>
+                    {{ searchText ? 'No matching employees' : 'No employees found' }}
+                  </strong>
+                  <p>
+                    {{
+                      searchText
+                        ? 'Try another name, employee ID, or department.'
+                        : 'Registered employees will appear here.'
+                    }}
+                  </p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (totalPages > 1) {
+      <nav class="employee-pagination" aria-label="Employee list pages">
+        <span>
+          Showing {{ firstVisibleEmployee }}-{{ lastVisibleEmployee }} of {{ filteredEmployees.length }} employees
+        </span>
+        <div class="employee-pagination-controls">
+          <button
+            type="button"
+            [disabled]="currentPage === 1"
+            (click)="changePage(currentPage - 1)"
+          >
+            Previous
+          </button>
+          <span>Page {{ currentPage }} of {{ totalPages }}</span>
+          <button
+            type="button"
+            [disabled]="currentPage === totalPages"
+            (click)="changePage(currentPage + 1)"
+          >
+            Next
+          </button>
+        </div>
+      </nav>
+    }
+  </div>
+
+  @if (selectedDesignation !== null) {
+    <div class="designation-dialog-backdrop" (click)="closeDesignation()">
+      <section
+        class="designation-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="designation-dialog-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="designation-dialog-header">
+          <div>
+            <p>EMPLOYEE DESIGNATION</p>
+            <p id="designation-dialog-title">Full designation</p>
+          </div>
+          <button
+            type="button"
+            class="designation-dialog-close"
+            aria-label="Close designation details"
+            (click)="closeDesignation()"
+          >
+            x
+          </button>
+        </div>
+        <p class="designation-dialog-text">{{ selectedDesignation }}</p>
+      </section>
+    </div>
+  }
+
+  @if (selectedEmployee !== null) {
+    <div class="employee-details-backdrop" (click)="closeEmployeeDetails()">
+      <section
+        class="employee-details-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="employee-details-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="employee-details-header">
+          @if (selectedEmployee.picture) {
+            <button
+              type="button"
+              class="employee-details-picture-button"
+              aria-label="View full employee picture"
+              (click)="showFullPicture(selectedEmployee.picture)"
+            >
+              <img
+                class="employee-details-picture"
+                [src]="selectedEmployee.picture"
+                [alt]="selectedEmployee.name"
+              />
+            </button>
+          }
+          <div>
+            <p>EMPLOYEE DETAILS</p>
+            <h2 id="employee-details-title">{{ selectedEmployee.name }}</h2>
+          </div>
+          <button
+            type="button"
+            class="employee-details-close"
+            aria-label="Close employee details"
+            (click)="closeEmployeeDetails()"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="employee-details-grid">
+          <div class="employee-detail">
+            <span>Employee ID</span>
+            <strong>{{ selectedEmployee.id }}</strong>
+          </div>
+          <div class="employee-detail">
+            <span>Phone Number</span>
+            <strong>{{ selectedEmployee.employeeNumber || '-' }}</strong>
+          </div>
+          <div class="employee-detail">
+            <span>Full Name</span>
+            <strong>{{ selectedEmployee.name }}</strong>
+          </div>
+          <div class="employee-detail">
+            <span>Email Address</span>
+            <strong>{{ selectedEmployee.email }}</strong>
+          </div>
+          <div class="employee-detail">
+            <span>Designation</span>
+            <strong>{{ selectedEmployee.designation }}</strong>
+          </div>
+          <div class="employee-detail">
+            <span>Department</span>
+            <strong>{{ selectedEmployee.department }}</strong>
+          </div>
+          <div class="employee-detail">
+            <span>Joining Date</span>
+            <strong>{{ selectedEmployee.joiningDate | date: 'dd-MM-yyyy' }}</strong>
+          </div>
+          <div class="employee-detail employee-detail-full">
+            <span>Present Address</span>
+            <strong>{{ selectedEmployee.presentAddress || '-' }}</strong>
+          </div>
+          <div class="employee-detail employee-detail-full">
+            <span>Permanent Address</span>
+            <strong>{{ selectedEmployee.permanentAddress || '-' }}</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+  }
+
+  @if (enlargedPicture !== null) {
+    <div class="full-picture-backdrop" (click)="closeFullPicture()">
+      <div
+        class="full-picture-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Full employee picture"
+        (click)="$event.stopPropagation()"
+      >
+        <button
+          type="button"
+          class="full-picture-close"
+          aria-label="Close full picture"
+          (click)="closeFullPicture()"
+        >
+          ×
+        </button>
+        <img
+          class="full-picture-image"
+          [src]="enlargedPicture"
+          [alt]="selectedEmployee?.name || 'Employee picture'"
+        />
+      </div>
+    </div>
+  }
+</div>

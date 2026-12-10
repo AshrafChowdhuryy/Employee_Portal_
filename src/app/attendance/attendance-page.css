@@ -1,0 +1,453 @@
+:host {
+  display: block;
+}
+
+.attendance-page {
+  width: 100%;
+}
+
+.attendance-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.attendance-heading h2 {
+  margin: 0 0 8px;
+  color: #17243a;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.attendance-heading p {
+  margin: 0;
+  color: #7b8495;
+  font-size: 14px;
+}
+
+.attendance-scan-card,
+.attendance-present-card,
+.attendance-card {
+  overflow: hidden;
+  border: 1px solid #edf0f5;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(23, 36, 58, 0.04);
+}
+
+.attendance-calendar-wrapper {
+  position: relative;
+  z-index: 2;
+  margin-left: auto;
+}
+
+.attendance-calendar-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid #e3e7ef;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #344054;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.attendance-calendar-trigger:hover {
+  border-color: #b7c3ec;
+  background: #f8f9ff;
+}
+
+.attendance-calendar-trigger svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.calendar-trigger-chevron {
+  color: #7b8495;
+}
+
+.attendance-calendar-card {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  width: min(280px, calc(100vw - 32px));
+  padding: 12px;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgba(23, 36, 58, 0.16);
+}
+
+.attendance-calendar-card .attendance-section-heading {
+  align-items: center;
+  padding: 0 0 10px;
+  border-bottom: 0;
+}
+
+.attendance-calendar-card .attendance-section-heading h3 {
+  font-size: 13px;
+}
+
+.calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.calendar-controls button {
+  min-width: 26px;
+  height: 28px;
+  padding: 0 5px;
+  border: 1px solid #e3e7ef;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #344054;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.calendar-controls button:hover {
+  background: #f5f6fa;
+}
+
+.calendar-controls strong {
+  min-width: 100px;
+  color: #344054;
+  font-size: 11px;
+  text-align: center;
+}
+
+.calendar-controls .calendar-today-button {
+  font-size: 10px;
+}
+
+.attendance-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.calendar-weekday {
+  padding: 3px 0;
+  color: #7b8495;
+  font-size: 9px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.calendar-day {
+  position: relative;
+  display: flex;
+  min-height: 32px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 4px;
+  border: 1px solid #edf0f5;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #344054;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.calendar-day:hover {
+  border-color: #9ca9ed;
+  background: #f8f9ff;
+}
+
+.calendar-day.today {
+  border-color: #6479e8;
+}
+
+.calendar-day.selected {
+  border-color: #6479e8;
+  background: #f0f2ff;
+  color: #5268d5;
+  font-weight: 700;
+}
+
+.calendar-day.empty {
+  min-height: 32px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.calendar-day-count {
+  display: grid;
+  min-width: 14px;
+  height: 14px;
+  place-items: center;
+  border-radius: 9px;
+  background: #e9f7f0;
+  color: #287a58;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.calendar-selection-note {
+  margin: 8px 0 0;
+  color: #7b8495;
+  font-size: 10px;
+}
+
+.calendar-selection-note strong {
+  color: #344054;
+}
+
+.attendance-scan-card {
+  margin-bottom: 20px;
+  padding: 20px;
+}
+
+.attendance-present-card {
+  margin-bottom: 20px;
+}
+
+.attendance-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.attendance-section-heading h3 {
+  margin: 0;
+  color: #17243a;
+  font-size: 15px;
+}
+
+.attendance-section-heading span {
+  color: #687386;
+  font-size: 12px;
+}
+
+.attendance-present-empty {
+  margin: 0;
+  padding: 22px 18px;
+  color: #929aaa;
+  font-size: 13px;
+}
+
+.attendance-scan-card h3 {
+  margin: 0 0 14px;
+  color: #17243a;
+  font-size: 16px;
+}
+
+.attendance-scan-form {
+  display: flex;
+  gap: 10px;
+}
+
+.attendance-scan-form input {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #e3e7ef;
+  border-radius: 7px;
+  color: #344054;
+  font: inherit;
+  font-size: 14px;
+}
+
+.attendance-scan-form input:focus {
+  border-color: #6479e8;
+  outline: 2px solid rgba(100, 121, 232, 0.14);
+}
+
+.attendance-scan-form input:disabled,
+.attendance-scan-form button:disabled {
+  background: #f3f5f8;
+  color: #98a1b2;
+  cursor: not-allowed;
+}
+
+.attendance-scan-form button {
+  width: 136px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--button-primary);
+  border-radius: 7px;
+  background: var(--button-primary);
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+}
+
+.attendance-scan-form button:hover {
+  border-color: var(--button-primary-hover);
+  background: var(--button-primary-hover);
+}
+
+.attendance-scan-form button:disabled {
+  border-color: #e3e7ef;
+}
+
+.attendance-scan-message {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
+.attendance-scan-message.success {
+  color: #287a58;
+}
+
+.attendance-scan-message.error {
+  color: #b42318;
+}
+
+.attendance-scan-message.info {
+  color: #5268d5;
+}
+
+.last-scanned-employee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f8f9fc;
+  color: #657084;
+  font-size: 13px;
+}
+
+.last-scanned-employee strong {
+  color: #17243a;
+}
+
+.last-scan-action {
+  color: #344054;
+  font-weight: 600;
+}
+
+.attendance-card {
+  overflow: hidden;
+}
+
+.attendance-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+thead {
+  background: #f8f9fc;
+}
+
+th {
+  padding: 15px 18px;
+  color: #7b8495;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+td {
+  padding: 14px 18px;
+  border-top: 1px solid #f0f2f6;
+  color: #657084;
+  font-size: 13px;
+}
+
+.attendance-employee-name {
+  color: #344054;
+  font-weight: 600;
+}
+
+.attendance-empty {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.attendance-empty strong {
+  color: #344054;
+  font-size: 15px;
+}
+
+.attendance-empty p {
+  margin: 8px 0 0;
+  color: #929aaa;
+  font-size: 13px;
+}
+
+@media (max-width: 650px) {
+  .attendance-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .attendance-heading h2 {
+    font-size: 22px;
+  }
+
+  .attendance-scan-card {
+    padding: 16px;
+  }
+
+  .attendance-calendar-card {
+    width: min(280px, calc(100vw - 32px));
+  }
+
+  .attendance-calendar-card .attendance-section-heading {
+    align-items: center;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .calendar-controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .calendar-controls strong {
+    min-width: 0;
+  }
+
+  .calendar-day {
+    min-height: 32px;
+    padding: 4px;
+  }
+
+  .calendar-day-count {
+    min-width: 14px;
+    height: 14px;
+  }
+
+  .attendance-scan-form {
+    flex-direction: column;
+  }
+
+  .attendance-scan-form button {
+    width: 100%;
+  }
+}

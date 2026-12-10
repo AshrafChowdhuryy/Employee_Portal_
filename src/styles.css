@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background: #f7f8fc;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+:root {
+  --button-primary: #315f9b;
+  --button-primary-hover: #264b7a;
+  --button-outline: #d5deea;
+  --button-text: #34465e;
+  --button-danger: #c43d3d;
+  --button-danger-border: #dc5a5a;
+}
+
+.date-button,
+.view-button,
+.employee-list-button,
+.add-employee-button,
+.reset-button,
+.submit-button,
+.edit-button,
+.delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.date-button:focus-visible,
+.view-button:focus-visible,
+.employee-list-button:focus-visible,
+.add-employee-button:focus-visible,
+.reset-button:focus-visible,
+.submit-button:focus-visible,
+.edit-button:focus-visible,
+.delete-button:focus-visible {
+  outline: 2px solid var(--button-primary);
+  outline-offset: 3px;
+}
+
+.date-button:hover,
+.view-button:hover {
+  background: #f2f6fb;
+  border-color: #b7c8dc;
+}

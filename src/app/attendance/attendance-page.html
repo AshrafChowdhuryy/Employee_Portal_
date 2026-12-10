@@ -1,0 +1,198 @@
+<div class="attendance-page">
+  <div class="attendance-heading">
+    <div>
+      <h2>Attendance</h2>
+      <p>Scan an employee ID to record attendance for {{ todayDate }}.</p>
+    </div>
+    <div class="attendance-calendar-wrapper">
+      <button
+        type="button"
+        class="attendance-calendar-trigger"
+        aria-label="Choose attendance date"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="isCalendarOpen"
+        (click)="toggleCalendar()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M16 3v4M8 3v4M3 10h18" />
+        </svg>
+        <span>{{ selectedDate }}</span>
+        <span class="calendar-trigger-chevron" aria-hidden="true">⌄</span>
+      </button>
+      @if (isCalendarOpen) {
+        <section
+          class="attendance-calendar-card"
+          role="dialog"
+          aria-labelledby="attendance-calendar-title"
+        >
+          <div class="attendance-section-heading">
+            <h3 id="attendance-calendar-title">Attendance Calendar</h3>
+            <div class="calendar-controls">
+              <button type="button" aria-label="Previous month" (click)="showPreviousMonth()">‹</button>
+              <strong>{{ calendarMonthTitle }}</strong>
+              <button type="button" aria-label="Next month" (click)="showNextMonth()">›</button>
+              <button type="button" class="calendar-today-button" (click)="showToday()">Today</button>
+            </div>
+          </div>
+          <div class="attendance-calendar-grid" role="grid" [attr.aria-label]="calendarMonthTitle">
+            @for (weekday of weekdays; track weekday) {
+              <span class="calendar-weekday" role="columnheader">{{ weekday }}</span>
+            }
+            @for (cell of calendarCells; track $index) {
+              @if (cell.date) {
+                <button
+                  type="button"
+                  class="calendar-day"
+                  [class.selected]="cell.date === selectedDate"
+                  [class.today]="cell.date === todayDate"
+                  [attr.aria-label]="'Select ' + cell.date + ', ' + cell.attendanceCount + ' attendance records'"
+                  [attr.aria-pressed]="cell.date === selectedDate"
+                  (click)="selectDate(cell.date)"
+                >
+                  <span>{{ cell.day }}</span>
+                  @if (cell.attendanceCount > 0) {
+                    <span class="calendar-day-count">{{ cell.attendanceCount }}</span>
+                  }
+                </button>
+              } @else {
+                <span class="calendar-day empty" aria-hidden="true"></span>
+              }
+            }
+          </div>
+          <p class="calendar-selection-note">
+            Showing attendance for <strong>{{ selectedDate }}</strong>.
+            @if (selectedDate !== todayDate) {
+              Scanning is available for today only.
+            }
+          </p>
+        </section>
+      }
+    </div>
+  </div>
+
+  <section class="attendance-scan-card" aria-labelledby="attendance-scan-title">
+    <h3 id="attendance-scan-title">Scan employee ID</h3>
+    <form class="attendance-scan-form" (submit)="onScanSubmit($event)">
+      <input
+        #employeeIdField
+        type="text"
+        autocomplete="off"
+        aria-label="Employee ID"
+        placeholder="Enter or scan employee ID"
+        [value]="employeeIdInput"
+        (input)="onIdInput($event)"
+        [disabled]="selectedDate !== todayDate"
+        required
+      />
+      <button type="submit" [disabled]="selectedDate !== todayDate">
+        Record Attendance
+      </button>
+    </form>
+
+    @if (scanMessage) {
+      <p class="attendance-scan-message" [class]="scanMessageType" role="status">
+        {{ scanMessage }}
+      </p>
+    }
+
+    @if (lastScannedEmployee) {
+      <div class="last-scanned-employee">
+        <strong>{{ lastScannedEmployee.name }}</strong>
+        <span>ID: {{ lastScannedEmployee.id }}</span>
+        <span>Department: {{ lastScannedEmployee.department }}</span>
+        @if (lastScanAction) {
+          <span class="last-scan-action">{{ lastScanAction }}</span>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="attendance-present-card" aria-labelledby="attendance-present-title">
+    <div class="attendance-section-heading">
+      <h3 id="attendance-present-title">Present Employees Today</h3>
+      <span>{{ presentEmployees.length }} currently checked in</span>
+    </div>
+    @if (presentEmployees.length > 0) {
+      <div class="attendance-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee ID</th>
+              <th>Name</th>
+              <th>Department</th>
+              <th>Check In</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of presentEmployees; track row.employee.id) {
+              <tr>
+                <td>{{ row.employee.id }}</td>
+                <td class="attendance-employee-name">{{ row.employee.name }}</td>
+                <td>{{ row.employee.department }}</td>
+                <td>{{ row.attendance?.checkIn }}</td>
+                <td>{{ row.attendance?.status }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="attendance-present-empty">No employees are currently checked in.</p>
+    }
+  </section>
+
+  <section class="attendance-card" aria-labelledby="daily-attendance-title">
+    <div class="attendance-section-heading">
+      <h3 id="daily-attendance-title">Attendance for {{ selectedDate }}</h3>
+      <span>{{ rows.length }} employees</span>
+    </div>
+    @if (rows.length > 0) {
+      <div class="attendance-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee ID</th>
+              <th>Name</th>
+              <th>Department</th>
+              <th>Check In</th>
+              <th>Check Out</th>
+              <th>Work Duration</th>
+              <th>Arrival Status</th>
+              <th>Departure Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows; track row.employee.id) {
+              <tr>
+                <td>{{ row.employee.id }}</td>
+                <td class="attendance-employee-name">{{ row.employee.name }}</td>
+                <td>{{ row.employee.department }}</td>
+                <td>{{ row.attendance?.checkIn || '—' }}</td>
+                <td>{{ row.attendance?.checkOut || '—' }}</td>
+                <td>{{ getWorkingDuration(row.attendance) }}</td>
+                <td>{{ row.attendance?.status || 'Not marked' }}</td>
+                <td>
+                  {{
+                    row.attendance?.departureStatus ||
+                      (row.attendance?.checkOut
+                        ? 'Recorded'
+                        : row.attendance
+                          ? 'Waiting checkout'
+                          : '—')
+                  }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="attendance-empty">
+        <strong>No employees found</strong>
+        <p>Add employees before recording attendance.</p>
+      </div>
+    }
+  </section>
+</div>

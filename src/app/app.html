@@ -1,0 +1,461 @@
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.sidebar-collapsed]="sidebarCollapsed()">
+    <div class="brand">
+      <div class="brand-logo">WA</div>
+      <div>
+        <h2>Work & Attendance Hub</h2>
+        <span>Employee Portal</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-label">MAIN MENU</p>
+
+      <a
+        class="nav-item"
+        aria-label="Dashboard"
+        [class.active]="selectedPage() === 'dashboard'"
+        (click)="showDashboard()"
+      >
+        <span class="nav-icon">▦</span>
+        Dashboard
+      </a>
+
+      <a
+        class="nav-item"
+        aria-label="Employees"
+        [class.active]="selectedPage() === 'employees'"
+        (click)="showEmployees()"
+      >
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21a8 8 0 0 1 16 0" />
+          </svg>
+        </span>
+        Employees
+      </a>
+
+      <a
+        class="nav-item"
+        aria-label="Attendance"
+        [class.active]="selectedPage() === 'attendance'"
+        (click)="showAttendance()"
+      >
+        <span class="nav-icon">◷</span>
+        Attendance
+      </a>
+
+      <a
+        class="nav-item"
+        aria-label="Tasks"
+        [class.active]="selectedPage() === 'tasks' || selectedPage() === 'edit-task'"
+        (click)="showTasks()"
+      >
+        <span class="nav-icon">✓</span>
+        Tasks
+      </a>
+
+      <a
+        class="nav-item"
+        aria-label="Assign Task"
+        [class.active]="selectedPage() === 'assign-task'"
+        (click)="showTaskAssignment()"
+      >
+        <span class="nav-icon">+</span>
+        Assign Task
+      </a>
+    </div>
+
+    <div class="sidebar-bottom">
+      <button
+        type="button"
+        class="help-card"
+        aria-label="Open Help and Support"
+        (click)="showHelpCenter()"
+      >
+        <span class="help-card-heading">
+          <span class="help-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 13v-2a8 8 0 0 1 16 0v2" />
+              <path d="M4 13h3v6H6a2 2 0 0 1-2-2v-4Zm16 0h-3v6h1a2 2 0 0 0 2-2v-4Z" />
+              <path d="M17 19a5 5 0 0 1-5 2" />
+            </svg>
+          </span>
+          <span class="help-card-label">HELP &amp; SUPPORT</span>
+        </span>
+        <span class="help-card-title">Need assistance?</span>
+        <span class="help-card-copy">For help with employees, attendance, or tasks, contact your administrator.</span>
+      </button>
+
+      <button
+        type="button"
+        class="profile profile-button"
+        aria-label="View Admin User profile"
+        (click)="showAdminProfile()"
+      >
+        <span class="avatar">AI</span>
+        <span class="profile-info">
+          <strong>Admin User</strong>
+          <span>Administrator</span>
+        </span>
+        <span class="profile-menu">•••</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <main class="main-area">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-leading">
+        <button
+          type="button"
+          class="sidebar-toggle"
+          [attr.aria-expanded]="!sidebarCollapsed()"
+          [attr.aria-label]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+          (click)="toggleSidebar()"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      @if (selectedPage() === 'dashboard') {
+        <div class="breadcrumb">
+          <span>Pages</span>
+          <span>/</span>
+          <strong>Dashboard</strong>
+        </div>
+      } @else if (selectedPage() === 'attendance') {
+        <div class="breadcrumb">
+          <span>Pages</span>
+          <span>/</span>
+          <strong>Attendance</strong>
+        </div>
+      } @else if (selectedPage() === 'tasks') {
+        <div class="breadcrumb">
+          <span>Pages</span>
+          <span>/</span>
+          <strong>Tasks</strong>
+        </div>
+      } @else if (selectedPage() === 'assign-task') {
+        <div class="breadcrumb">
+          <span>Pages</span>
+          <span>/</span>
+          <strong>Assign Task</strong>
+        </div>
+      } @else if (selectedPage() === 'edit-task') {
+        <button type="button" class="topbar-back-button" (click)="showTasks()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19 12H5m7 7-7-7 7-7" />
+          </svg>
+          Back to tasks
+        </button>
+      } @else if (selectedPage() === 'help') {
+        <button type="button" class="topbar-back-button" (click)="showDashboard()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19 12H5m7 7-7-7 7-7" />
+          </svg>
+          Back to dashboard
+        </button>
+      } @else if (selectedPage() === 'admin-profile') {
+        <button type="button" class="topbar-back-button" (click)="showDashboard()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19 12H5m7 7-7-7 7-7" />
+          </svg>
+          Back to dashboard
+        </button>
+      } @else if (selectedPage() === 'employees' && employeeView() === 'add') {
+        <button type="button" class="topbar-back-button" (click)="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19 12H5m7 7-7-7 7-7" />
+          </svg>
+          Back
+        </button>
+      }
+      </div>
+
+      <div class="topbar-actions">
+        <div class="notifications-container">
+          <button
+            type="button"
+            class="icon-button"
+            [attr.aria-label]="'Notifications, ' + unreadNotificationCount + ' unread'"
+            [attr.aria-expanded]="notificationsOpen"
+            aria-controls="notifications-panel"
+            (click)="toggleNotifications()"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+            </svg>
+            @if (unreadNotificationCount > 0) {
+              <span class="notification-badge">
+                {{ unreadNotificationCount > 99 ? '99+' : unreadNotificationCount }}
+              </span>
+            }
+          </button>
+
+          @if (notificationsOpen) {
+            <section
+              class="notification-panel"
+              id="notifications-panel"
+              aria-label="Notifications"
+            >
+              <div class="notification-panel-header">
+                <div>
+                  <h2>Notifications</h2>
+                  <p>{{ unreadNotificationCount }} unread</p>
+                </div>
+                @if (unreadNotificationCount > 0) {
+                  <button type="button" class="mark-notifications-read" (click)="markAllNotificationsAsRead()">
+                    Mark all as read
+                  </button>
+                }
+              </div>
+
+              @if (notifications.length) {
+                <div class="notification-list">
+                  @for (notification of notifications; track notification.id) {
+                    <button
+                      type="button"
+                      class="notification-item"
+                      [class.unread]="!notification.read"
+                      (click)="markNotificationAsRead(notification)"
+                    >
+                      <span class="notification-type" [class]="notification.type">
+                        {{ notification.type }}
+                      </span>
+                      <span class="notification-copy">
+                        <strong>{{ notification.title }}</strong>
+                        <span>{{ notification.message }}</span>
+                        <time [attr.datetime]="notification.createdAt">
+                          {{ notification.createdAt | date: 'short' }}
+                        </time>
+                      </span>
+                    </button>
+                  }
+                </div>
+              } @else {
+                <p class="notification-empty">No notifications yet.</p>
+              }
+            </section>
+          }
+        </div>
+
+        <img class="topbar-avatar" src="/images/topbar-avatar.jpg" alt="Admin User" />
+      </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    @if (selectedPage() === 'dashboard') {
+      <section class="dashboard-content">
+        @if (dashboardLoading()) {
+          <div class="dashboard-brand-loader" role="status" aria-label="Loading dashboard">
+            <div class="dashboard-brand-loader-mark" aria-hidden="true">WA</div>
+          </div>
+        } @else {
+        <div class="page-heading">
+          <div>
+            <p class="welcome-text">WELCOME BACK, Ashraf</p>
+            <h1>Dashboard</h1>
+            <p class="page-description">Here's what's happening with your organization today.</p>
+          </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-title"> Total Employees</span>
+              <span class="stat-icon purple">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2" />
+                  <path
+                    d="M4 21a8 8 0 0 1 16 0"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-width="2"
+                  />
+                </svg>
+              </span>
+            </div>
+            <h2>{{ animatedTotalEmployees() }}</h2>
+            <p class="stat-description">Registered employees</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Present Today</span>
+              <span class="stat-icon green">✓</span>
+            </div>
+            <h2>{{ animatedPresentTodayCount() }}</h2>
+            <p class="stat-description">Employees present today</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Absent Today</span>
+              <span class="stat-icon orange">◷</span>
+            </div>
+            <h2>{{ animatedAbsentTodayCount() }}</h2>
+            <p class="stat-description">Employees absent today</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Active Tasks</span>
+              <span class="stat-icon blue">✓</span>
+            </div>
+            <h2>{{ animatedActiveTasksCount() }}</h2>
+            <p class="stat-description">Tasks currently in progress</p>
+          </article>
+        </div>
+
+        <!-- Dashboard Panels -->
+        <div class="dashboard-grid">
+          <section class="panel attendance-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Attendance Overview</h3>
+                <p>Today's attendance status</p>
+              </div>
+              <span class="overview-period">Today</span>
+            </div>
+
+            <div class="overview-chart-layout">
+              <div
+                class="overview-donut"
+                role="img"
+                aria-label="Today's attendance status distribution"
+                [style.background]="attendanceOverviewGradient"
+              >
+                <div class="overview-donut-center">
+                  <strong>{{ attendanceStatusCountTotal }}</strong>
+                  <span>Status counts</span>
+                </div>
+              </div>
+              <div class="overview-legend" aria-label="Attendance counts">
+                @for (status of attendanceStatusCounts; track status.label) {
+                  <div class="overview-legend-item">
+                    <span class="overview-legend-dot" [class]="status.className" aria-hidden="true"></span>
+                    <span>{{ status.label }}</span>
+                    <strong>{{ status.count }}</strong>
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+
+          <section class="panel task-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Task Overview</h3>
+                <p>Current task distribution</p>
+              </div>
+            </div>
+
+            <div class="overview-chart-layout">
+              <div
+                class="overview-donut"
+                role="img"
+                aria-label="Task status distribution"
+                [style.background]="taskOverviewGradient"
+              >
+                <div class="overview-donut-center">
+                  <strong>{{ totalTasksCount }}</strong>
+                  <span>Total tasks</span>
+                </div>
+              </div>
+              <div class="overview-legend" aria-label="Task status counts">
+                @for (status of taskStatusCounts; track status.label) {
+                  <div class="overview-legend-item">
+                    <span class="overview-legend-dot" [class]="status.className" aria-hidden="true"></span>
+                    <span>{{ status.label }}</span>
+                    <strong>{{ status.count }}</strong>
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Recent Tasks -->
+        <section class="panel recent-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Recent Tasks</h3>
+              <p>Keep track of your team's latest tasks.</p>
+            </div>
+            <button class="view-button" (click)="showTasks()">View all →</button>
+          </div>
+
+          @if (recentTasks.length) {
+            <div class="dashboard-recent-tasks">
+              @for (task of recentTasks; track task.id) {
+                <div class="dashboard-recent-task">
+                  <span class="legend-dot" [class]="task.status === 'Pending' ? 'pending' : task.status === 'In Progress' ? 'progress' : 'completed'"></span>
+                  <strong>{{ task.title }}</strong>
+                  <span>{{ task.status }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty-table">
+              <strong>No tasks available</strong>
+              <p>Tasks assigned to employees will appear here.</p>
+            </div>
+          }
+        </section>
+
+        <footer class="footer">© 2026 TaskFlow Employee Portal. All rights reserved.</footer>
+        }
+      </section>
+    } @else if (selectedPage() === 'attendance') {
+      <section class="dashboard-content">
+        <app-attendance-page></app-attendance-page>
+      </section>
+    } @else if (selectedPage() === 'tasks') {
+      <section class="dashboard-content">
+        <app-task-page (editRequested)="showTaskEdit($event)"></app-task-page>
+      </section>
+    } @else if (selectedPage() === 'edit-task') {
+      <section class="dashboard-content">
+        <app-task-page
+          [taskToEdit]="taskBeingEdited()"
+          (editPageClosed)="showTasks()"
+        ></app-task-page>
+      </section>
+    } @else if (selectedPage() === 'assign-task') {
+      <section class="dashboard-content">
+        <app-task-page [assignmentOnly]="true"></app-task-page>
+      </section>
+    } @else if (selectedPage() === 'help') {
+      <section class="dashboard-content">
+        <app-help-center></app-help-center>
+      </section>
+    } @else if (selectedPage() === 'admin-profile') {
+      <section class="dashboard-content">
+        <app-admin-profile></app-admin-profile>
+      </section>
+    } @else {
+      <section class="dashboard-content">
+        @if (employeeView() === 'list') {
+          <!-- Employee List Page -->
+          <app-employee-list
+            (addEmployee)="showEmployeeAdd()"
+            (editEmployee)="editEmployee($event)"
+            (searchTextChange)="onSearchTextChange($event)"
+            [searchText]="searchText()"
+          ></app-employee-list>
+        } @else {
+          <app-employee-form
+            [employeeToEdit]="employeeToEdit()"
+            (employeeAdded)="onEmployeeAdded()"
+            (employeeListRequested)="showEmployeeList()"
+          ></app-employee-form>
+        }
+      </section>
+    }
+  </main>
+</div>

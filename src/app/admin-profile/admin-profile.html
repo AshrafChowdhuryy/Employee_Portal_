@@ -1,0 +1,153 @@
+<section class="admin-profile-page" aria-labelledby="admin-profile-title">
+  <header class="admin-profile-heading">
+    <div>
+      <p class="admin-profile-eyebrow">ACCOUNT MANAGEMENT</p>
+      <h1 id="admin-profile-title">Administrator Profile</h1>
+      <p>Official account details and portal access information.</p>
+    </div>
+  </header>
+
+  <section class="admin-profile-card" aria-label="Administrator account details">
+    <div class="admin-profile-cover">
+      <div class="admin-profile-cover-pattern" aria-hidden="true"></div>
+      <span class="admin-profile-status"><span aria-hidden="true"></span> Active account</span>
+    </div>
+
+    <div class="admin-profile-content">
+      <div class="admin-profile-summary">
+        <div class="admin-profile-avatar-wrap">
+          <img src="/images/topbar-avatar.jpg" alt="Admin User" />
+          <span class="admin-profile-avatar-status" aria-label="Account active"></span>
+        </div>
+        <div class="admin-profile-summary-copy">
+          <h2>{{ profile.fullName }}</h2>
+          <p>System Administrator</p>
+        </div>
+        <span class="admin-role-badge">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3l7 3v5c0 4.8-2.9 8.4-7 10-4.1-1.6-7-5.2-7-10V6l7-3Z" />
+            <path d="m9.2 12 1.8 1.8 3.8-4" />
+          </svg>
+          Administrator
+        </span>
+        @if (!isEditing) {
+          <button type="button" class="admin-profile-edit-button" (click)="startEditing()">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14.7 5.3l4 4M4 20l4.6-1 9.9-9.9a2.1 2.1 0 0 0-4-2l-9.9 9.9L4 20Z" />
+            </svg>
+            Edit profile
+          </button>
+        }
+      </div>
+
+      <div class="admin-profile-grid">
+        <section class="admin-profile-section" aria-labelledby="personal-details-title">
+          <div class="admin-profile-section-heading">
+            <h3 id="personal-details-title">Personal details</h3>
+            <span>1 / 2</span>
+          </div>
+
+          <dl class="admin-profile-details">
+            <div class="admin-profile-detail">
+              <dt>Full name</dt>
+              @if (isEditing) {
+                <dd>
+                  <input class="admin-profile-input" [(ngModel)]="editableFullName" name="fullName" required />
+                </dd>
+              } @else {
+                <dd>{{ profile.fullName }}</dd>
+              }
+            </div>
+            <div class="admin-profile-detail">
+              <dt>Account role</dt>
+              <dd>Administrator</dd>
+            </div>
+            <div class="admin-profile-detail">
+              <dt>Department</dt>
+              @if (isEditing) {
+                <dd>
+                  <input class="admin-profile-input" [(ngModel)]="editableDepartment" name="department" required />
+                </dd>
+              } @else {
+                <dd>{{ profile.department }}</dd>
+              }
+            </div>
+            <div class="admin-profile-detail">
+              <dt>Account ID</dt>
+              <dd>ADM-001</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="admin-profile-section" aria-labelledby="account-details-title">
+          <div class="admin-profile-section-heading">
+            <h3 id="account-details-title">Account information</h3>
+            <span>2 / 2</span>
+          </div>
+
+          <dl class="admin-profile-details">
+            <div class="admin-profile-detail">
+              <dt>Email address</dt>
+              @if (isEditing) {
+                <dd>
+                  <input class="admin-profile-input" type="email" [(ngModel)]="editableEmail" name="email" required />
+                </dd>
+              } @else {
+                <dd>{{ profile.email }}</dd>
+              }
+            </div>
+            <div class="admin-profile-detail">
+              <dt>Account status</dt>
+              <dd><span class="admin-detail-status">Active</span></dd>
+            </div>
+            <div class="admin-profile-detail">
+              <dt>Access level</dt>
+              <dd>Full administrative access</dd>
+            </div>
+            <div class="admin-profile-detail">
+              <dt>Phone number</dt>
+              @if (isEditing) {
+                <dd>
+                  <input class="admin-profile-input" type="tel" [(ngModel)]="editablePhone" name="phone" />
+                </dd>
+              } @else {
+                <dd>{{ profile.phone }}</dd>
+              }
+            </div>
+            <div class="admin-profile-detail">
+              <dt>Office location</dt>
+              @if (isEditing) {
+                <dd>
+                  <input class="admin-profile-input" [(ngModel)]="editableOfficeLocation" name="officeLocation" />
+                </dd>
+              } @else {
+                <dd>{{ profile.officeLocation }}</dd>
+              }
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      @if (isEditing) {
+        <div class="admin-profile-edit-actions" aria-label="Profile editing actions">
+          <button type="button" class="admin-profile-cancel-button" (click)="cancelEditing()">Cancel</button>
+          <button type="button" class="admin-profile-save-button" (click)="saveProfile()">Save changes</button>
+        </div>
+      }
+
+      @if (saveMessage) {
+        <p class="admin-profile-save-message" role="status">{{ saveMessage }}</p>
+      }
+
+      <footer class="admin-profile-footer">
+        <div>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 10v6M12 7h.01" />
+          </svg>
+          <p>Use the portal navigation to manage employees, attendance, and tasks.</p>
+        </div>
+      </footer>
+    </div>
+  </section>
+</section>
